@@ -29,3 +29,6 @@ paper/*.toc
 paper/*.synctex.gz
 paper/build.log
 paper/figures/*.png
+
+## ACLED-derived counts: not redistributable (ACLED terms of use), rebuild them locally
+evaluation/data/

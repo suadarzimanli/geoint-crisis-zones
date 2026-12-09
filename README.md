@@ -67,18 +67,19 @@ The app treats a month as complete only if the extract was taken on or after its
 
 **Attribution:** Armed Conflict Location & Event Data (ACLED); www.acleddata.com.
 
-## Evaluation (reproducible without raw data)
+## Evaluation
 
-`evaluation/data/city_month_counts.csv` holds the aggregated counts used in the paper: 351 counties × 59 complete months, with zero months included. A county is the pair voivodeship + county name, because ten county names occur in two voivodeships. They are derived counts that cannot be turned back into events.
+The evaluation uses monthly event counts per county: 351 counties × 59 complete months, with zero months included. A county is the pair voivodeship + county name, because ten county names occur in two voivodeships. These counts are derived from ACLED data, and ACLED's terms of use do not allow them to be redistributed, so they are not part of this repository. Create them from your own ACLED extract:
 
 ```bash
+python tools/fetch_acled.py --api      # or: --csv path/to/export.csv  (writes CrisisZonesApplication/App_Data/conflict_data.geojson)
 cd evaluation
 pip install -r requirements.txt
-python run_evaluation.py          # -> results.md, results.json (about a minute)
+python run_evaluation.py --from-geojson ../CrisisZonesApplication/App_Data/conflict_data.geojson   # writes data/city_month_counts.csv, results.md, results.json
 python make_figures.py            # -> paper figures
-# from your own extract instead:
-python run_evaluation.py --from-geojson ../CrisisZonesApplication/App_Data/conflict_data.geojson
 ```
+
+`results.md` and `results.json` contain only overall figures and the scores of the methods. A fresh ACLED download can differ slightly from the extract used in the paper (see above).
 
 The backtest shown in the app is computed by the server from the same events and matches the script to three decimals.
 
