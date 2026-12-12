@@ -41,7 +41,7 @@
 \begin{abstract}
 Event datasets such as ACLED make it possible to follow protest and political violence at the level of individual, geocoded events. Analysts and civil-protection staff need to move quickly from a national overview to the record of a single event, and they increasingly see short-term forecasts next to the map. This paper presents \appname{}, an open-source web application for the 7{,}794 ACLED events recorded in Poland from January 2020 to December 2024, and evaluates the next-month forecast it shows for each of the 351 counties in which events were recorded.
 
-The design follows the sequence \emph{overview, filter, details on demand}. Because ACLED geocodes most events to a town or district centre, 95.5\% of events share their exact coordinates with at least one other event (a single point in Warsaw holds 1{,}132), so the interface treats places, not points, as the unit of selection. The forecast is a three-month moving average whose inputs are displayed beside every value.
+The design follows the sequence \emph{overview, filter, details on demand}. Because ACLED geocodes most events to a town or district centre, 95.5\% of events share their exact coordinates with at least one other event (a single point in Warsaw holds 14.5\% of all events), so the interface treats places, not points, as the unit of selection. The forecast is a three-month moving average whose inputs are displayed beside every value.
 
 The evaluation compares eight methods, from always predicting zero to a Random Forest, on 4{,}212 held-out county-months, with every method predicting each month only from earlier months. Among the methods that predict activity at all, accuracy differences are small: the Random Forest has the lowest root-mean-square error (1.34 events per county-month against 1.41 for the moving average), but a county-level bootstrap interval for the difference includes zero, and the moving average is more accurate on a six-month window. The ranking depends more on the evaluation design than on the method: when months without events are dropped and the methods draw on different information, the Random Forest appears 29\% more accurate than the moving average; when all methods see the same history, their errors on months with events differ by less than 0.03 events. The results support a transparent baseline as the displayed forecast and argue for reporting forecast accuracy together with the protocol that produced it.
 
@@ -114,9 +114,9 @@ Each record keeps ACLED's original fields. The application uses the date, type a
 
 \subsection{Characteristics}
 
-The record is dominated by demonstrations: 93.4\% of events are protests and 91.3\% are peaceful protests. Riots account for 265 events, strategic developments for 229 and violence against civilians for 17. Fifteen fatalities are recorded in 8 events over five years. Most events are precisely located: 82.2\% carry ACLED's highest geo-precision code, meaning the named town or district; the rest are located to a wider area. Because ACLED geocodes to the centre of the named place, 7{,}794 events fall on only 798 distinct coordinates.
+The record is dominated by demonstrations: 93.4\% of events are protests and 91.3\% are peaceful protests. Riots account for 3.4\% of events, strategic developments for 2.9\% and violence against civilians for 0.2\%. Fatalities are recorded in 0.1\% of events over five years. Most events are precisely located: 82.2\% carry ACLED's highest geo-precision code, meaning the named town or district; the rest are located to a wider area. Because ACLED geocodes to the centre of the named place, 7{,}794 events fall on only 798 distinct coordinates.
 
-Figure~\ref{fig:monthly} shows the national monthly series. Two protest waves stand out: the protests that followed the Constitutional Tribunal ruling on abortion in October 2020 (916 events that month, 748 of them with notes referring to abortion) and the farmers' protests of February 2024 (519 events, 467 referring to farmers). Outside these waves the series moves between about 40 and 230 events per month.
+Figure~\ref{fig:monthly} shows the national monthly series. Two protest waves stand out: the protests that followed the Constitutional Tribunal ruling on abortion in October 2020 (11.8\% of all events in that one month, 82\% of them with notes referring to abortion) and the farmers' protests of February 2024 (6.7\% of all events, 90\% of them referring to farmers). Outside these waves a month holds between about 0.5\% and 3\% of all events.
 
 \begin{figure}[htbp]
 \centering
@@ -180,7 +180,7 @@ Figure~\ref{fig:arch} shows the architecture. An ASP.NET Core 8 application load
 
 The desktop layout places a panel with three views---\emph{Explore}, \emph{Forecast} and \emph{Insights}---beside the map (Figure~\ref{fig:overview}). \emph{Explore} offers filters by event type, sub-type, voivodeship and county (dependent lists with event counts), a period and the actors involved, together with a place search. Event markers use three colours---protests, riots and all other types---because a map of overlapping points can only keep a small number of categories distinguishable, also for readers with colour-vision deficiencies; groups of events are drawn as dark circles labelled with the number of events.
 
-Selecting a group whose events share one location, or any marker, opens an event card listing the events at that place, newest first, with previous and next controls (Figure~\ref{fig:event}). The card shows the event type and sub-type, the date and place, ACLED's note, the actors, the interaction, fatalities, the location precision in plain words and the reporting source. This implements P2: in the Warsaw example the card offers all 1{,}132 events at the city-centre coordinate instead of a single marker that hides the others. Groups of events at one coordinate keep their count at every zoom level, so a stack is never mistaken for a single event. The same card can also be opened from the filter panel for the whole current selection (up to 2{,}000 events), which makes every record reachable with the keyboard alone and without the map.
+Selecting a group whose events share one location, or any marker, opens an event card listing the events at that place, newest first, with previous and next controls (Figure~\ref{fig:event}). The card shows the event type and sub-type, the date and place, ACLED's note, the actors, the interaction, fatalities, the location precision in plain words and the reporting source. This implements P2: in the Warsaw example the card offers every event at the city-centre coordinate, 14.5\% of all events, instead of a single marker that hides the others. Groups of events at one coordinate keep their count at every zoom level, so a stack is never mistaken for a single event. The same card can also be opened from the filter panel for the whole current selection (up to 2{,}000 events), which makes every record reachable with the keyboard alone and without the map.
 
 \emph{Insights} shows four charts that follow the filters: events per month, event types, sub-event types and the ten counties with most events (Figure~\ref{fig:insights}). An incomplete final month is drawn dashed and labelled. \emph{Forecast} lists counties by their forecast for the next month (Figure~\ref{fig:forecast}). Each entry shows the forecast, the three months it averages, a twelve-month sparkline, the events already recorded in the forecast month and the expected number of events by sub-type; choosing a county filters and zooms the map to it. An expandable section reports the backtest of the moving average next to the naive and always-zero baselines (\S\ref{sec:res-accuracy}).
 
@@ -189,14 +189,14 @@ On phones the map fills the screen and the panel becomes a bottom sheet that sho
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{app-overview.jpg}
-\caption{Overview: all 7{,}794 events grouped by proximity, with the \emph{Explore} filters.}
+\caption{Overview: all 7{,}794 events grouped by proximity, with the \emph{Explore} filters. In this and the following screenshots, ACLED records and counts are hidden under ACLED's terms of use.}
 \label{fig:overview}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{app-event.jpg}
-\caption{Place-level event browsing in Warsaw. The card offers all events at the selected coordinate, newest first, with ACLED's note, actors and source.}
+\caption{Place-level event browsing in Warsaw. The card offers all events at the selected coordinate, newest first, with ACLED's note, actors and source (hidden here).}
 \label{fig:event}
 \end{figure}
 
@@ -225,7 +225,7 @@ On phones the map fills the screen and the panel becomes a bottom sheet that sho
 
 \subsection{Robustness, security and privacy}
 
-The event loader validates every record (identifier, date, coordinates within valid ranges and not at 0,\,0) and counts rejected records instead of stopping; dates in ISO form and as GIS epoch milliseconds are both accepted. If the event file is missing, the API answers with a clear message and the page still loads. All text from the data is inserted into the page as text, never as markup, so a note cannot inject script; in addition, a content security policy allows scripts only from the application and Google Maps. Responses carry standard protective headers, error responses are never cached, the raw event file is outside the web root, and the Google Maps key is read from a local configuration file excluded from version control. Event dates are calendar dates and are displayed independently of the viewer's time zone. The application has no accounts, sets no cookies and stores nothing about its users. Twenty-eight automated tests cover parsing and validation, the completeness rule, the moving average and backtest, and the API behaviour; six further tests cover the download script, including ACLED exports that write dates in words.
+The event loader validates every record (identifier, date, coordinates within valid ranges and not at 0,\,0) and counts rejected records instead of stopping; dates in ISO form and as GIS epoch milliseconds are both accepted. If the event file is missing, the API answers with a clear message and the page still loads. All text from the data is inserted into the page as text, never as markup, so a note cannot inject script; in addition, a content security policy allows scripts only from the application and Google Maps. Responses carry standard protective headers, error responses are never cached, the raw event file is outside the web root, and the Google Maps key is read from a local configuration file excluded from version control. Event dates are calendar dates and are displayed independently of the viewer's time zone. The application has no accounts, sets no cookies and stores nothing about its users. Thirty-one automated tests cover parsing and validation, the completeness rule, the moving average and backtest, and the API behaviour; six further tests cover the download script, including ACLED exports that write dates in words.
 
 %======================================================================
 \section{Forecast evaluation}
@@ -269,7 +269,7 @@ To answer RQ4, the moving average, the naive method and the Random Forest are al
 \subsection{Spatial and temporal structure (RQ2)}
 \label{sec:res-patterns}
 
-Activity is concentrated. Warsaw alone accounts for 14.5\% of events (1{,}133), and the five largest cities---Warsaw, Kraków, Poznań, Wrocław and Gdańsk---for 29.1\%; the ten most active counties for 39.7\%. The median county recorded 7 events in five years, and 140 counties recorded five or fewer. In time, the record combines a slowly varying level with short national waves (Figure~\ref{fig:monthly}) that start abruptly in response to political events. For forecasting, this means that most county-months are zero, that the few active counties dominate any squared-error measure, and that the largest errors will occur at the start of waves, which no method based on recent counts can anticipate.
+Activity is concentrated. Warsaw alone accounts for 14.5\% of events, and the five largest cities---Warsaw, Kraków, Poznań, Wrocław and Gdańsk---for 29.1\%; the ten most active counties for 39.7\%. Most counties are quiet: 40\% recorded five or fewer events in five years. In time, the record combines a slowly varying level with short national waves (Figure~\ref{fig:monthly}) that start abruptly in response to political events. For forecasting, this means that most county-months are zero, that the few active counties dominate any squared-error measure, and that the largest errors will occur at the start of waves, which no method based on recent counts can anticipate.
 
 \subsection{Forecast accuracy (RQ3)}
 \label{sec:res-accuracy}
@@ -313,7 +313,7 @@ The backtest computed by the application matches the evaluation script for the t
 \subsection{Effect of the evaluation design (RQ4)}
 \label{sec:res-protocol}
 
-Figure~\ref{fig:protocol} compares the two designs on the same test months. Under the events-only design, the Random Forest's MAE is 1.70 against 2.40 for the moving average and 2.58 for the naive forecast: an apparent 29\% advantage. When the same methods are scored on the same county-months with the same information, the three MAEs are 1.94, 1.91 and 1.94. The apparent advantage comes from the design: the baselines were denied the months they are defined on, while the learned model's lags came from the test period. Dropping months without events changes the picture further, because it removes exactly the cases in which persistence forecasts are most often right.
+Figure~\ref{fig:protocol} compares the two designs on the same test months. Under the events-only design, the Random Forest's MAE is 1.70 against 2.40 for the moving average and 2.58 for the naive forecast: an apparent 29\% advantage. When the same methods are scored on the same county-months with the same information, the three MAEs are 1.93, 1.91 and 1.94. The apparent advantage comes from the design: the baselines were denied the months they are defined on, while the learned model's lags came from the test period. Dropping months without events changes the picture further, because it removes exactly the cases in which persistence forecasts are most often right.
 
 \begin{figure}[htbp]
 \centering
@@ -325,7 +325,7 @@ Figure~\ref{fig:protocol} compares the two designs on the same test months. Unde
 \subsection{Application (RQ1)}
 \label{sec:res-app}
 
-The application meets the four principles. The national overview, filtering and details-on-demand sequence works on desktop and on phones from 360\,px wide, with the map remaining visible in every state. Treating places as the unit of selection makes events reachable that a point map hides: at 95.5\% of events sharing coordinates, a conventional marker-and-popup design would show one event per place and hide the remaining 6{,}996. Every forecast value can be recomputed by hand from the three numbers shown beside it, and the panel states the method's accuracy against the baselines, including the one that predicts no activity. Loading the event list once and fetching the narrative record on demand keeps the initial transfer to about 200\,kB.
+The application meets the four principles. The national overview, filtering and details-on-demand sequence works on desktop and on phones from 360\,px wide, with the map remaining visible in every state. Treating places as the unit of selection makes events reachable that a point map hides: at 95.5\% of events sharing coordinates, a conventional marker-and-popup design would show one event per place and hide almost 90\% of the events. Every forecast value can be recomputed by hand from the three numbers shown beside it, and the panel states the method's accuracy against the baselines, including the one that predicts no activity. Loading the event list once and fetching the narrative record on demand keeps the initial transfer to about 200\,kB.
 
 %======================================================================
 \section{Discussion}

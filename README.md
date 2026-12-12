@@ -9,7 +9,7 @@ A web application for exploring **ACLED protest and political violence events in
 ## What it does
 
 - **Explore.** All events on a map, grouped by proximity. Filter by event type, sub-type, voivodeship, county, period and the actors involved, or search for a place.
-- **Every event at a place.** ACLED geocodes most events to a town or district centre: 95.5% of events share their coordinates with others, and one point in Warsaw holds 1,132. Selecting a place opens *all* its events, newest first, with ACLED's note, actors and source.
+- **Every event at a place.** ACLED geocodes most events to a town or district centre: 95.5% of events share their coordinates with others, and one point in Warsaw holds 14.5% of all events. Selecting a place opens *all* its events, newest first, with ACLED's note, actors and source.
 - **Forecast.** The expected number of events per county next month, computed as the average of the three latest complete months. Each value is shown with those three months, a 12-month sparkline and the events already recorded. The method's accuracy is listed next to naive and always-zero baselines.
 - **Insights.** Charts of the monthly trend, event types, sub-types and the most active counties. They follow the filters.
 - **Keyboard and no-map access.** "Read these events" opens the current selection (up to 2,000 events) one by one, newest first, without using the map.
@@ -90,7 +90,7 @@ dotnet test CrisisZonesApplication.Tests
 python -m unittest tools/test_fetch_acled.py
 ```
 
-28 .NET tests cover:
+31 .NET tests cover:
 - parsing and validation of event files (bad records are skipped and counted, not fatal);
 - the complete-month rule, the moving average and the backtest;
 - the API: compact list without narrative fields, case-insensitive lookups, a clear 503 when data are missing (never cached), security headers including the content security policy, no Maps key in the page when none is configured, raw data not served, a friendly 404 page, and the theme switch on every page.

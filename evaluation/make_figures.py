@@ -51,7 +51,7 @@ ax.grid(axis="x", visible=False)
 for (y, m), text, dx in [((2020, 10), "Constitutional Tribunal abortion\nruling protests (Oct 2020)", 60),
                          ((2024, 2), "Farmers' protests\n(Feb 2024)", -330)]:
     row = s[(s.year == y) & (s.month == m)].iloc[0]
-    ax.annotate(f"{text}: {row.event_count}", (row.date, row.event_count),
+    ax.annotate(text, (row.date, row.event_count),  # no exact counts in labels (ACLED terms)
                 xytext=(row.date + pd.Timedelta(days=dx), row.event_count - (60 if y == 2020 else -180)),
                 fontsize=8, color=INK, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.7))
 ax.margins(x=0.01)
